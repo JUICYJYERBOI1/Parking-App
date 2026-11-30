@@ -1,0 +1,557 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ParkPath Parking Directions</title>
+<style>
+:root{--blue:#2b5bb5;--green:#3a8a22;--pink:#984685;--grey:#9a9c9f;--red:#cf4b5d;--ink:#171a2b;--mute:#777d8c;--nav:#2f7df6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff,#e9edf3);min-height:100%;display:flex;gap:36px;align-items:center;justify-content:center;padding:20px}
+html{height:100%}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--nav);outline-offset:2px}
+[hidden]{display:none!important}
+.phone{width:412px;height:min(860px,calc(100vh - 40px));min-height:620px;border:11px solid #0b0b0d;border-radius:56px;box-shadow:0 0 0 4px #cfd2d8,0 30px 60px #1b244033;overflow:hidden;position:relative;background:#ecebe6;flex:none}
+canvas{display:block;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 28px #17214026}
+#top{position:absolute;top:14px;left:12px;right:12px;z-index:3}
+.search{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px}
+.search input{flex:1;border:0;min-width:0;padding:11px 0;font-size:16px;background:none}
+.search button{width:36px;height:36px;border-radius:50%;background:#eef0f4}
+#sugg{margin-top:8px;max-height:290px;overflow:auto;padding:6px}
+#sugg button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px}
+#sugg button:hover{background:#eef3fd}
+#sugg small{display:block;color:var(--mute)}
+.chips{display:flex;gap:8px;margin-top:9px;overflow-x:auto;padding-bottom:4px}
+.chip{background:#fff;border-radius:20px;padding:7px 13px;white-space:nowrap;box-shadow:0 2px 9px #1721401f;font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+#turn{background:var(--blue);color:#fff;display:flex;gap:14px;align-items:center;padding:14px 16px}
+#turnIcon{font-size:36px;width:42px;text-align:center}
+#turnDist{font-size:23px;font-weight:700}
+#bottom{position:absolute;left:0;right:0;bottom:0;z-index:2;border-radius:26px 26px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));max-height:56%;overflow:auto}
+.times{display:flex;gap:22px;align-items:flex-end}
+.times label{display:block;color:var(--mute);font-size:12px}
+.times select,.times input{border:0;background:none;font-weight:700;font-size:17px;padding:2px 0}
+.tag{margin-left:auto;align-self:center;background:#fff3cf;color:#5c4300;border-radius:12px;padding:4px 9px;font-size:11px;font-weight:700}
+.hint{color:var(--mute);font-size:13px;margin-top:8px}
+.opt{display:flex;gap:11px;align-items:center;width:100%;text-align:left;border:2px solid #e8eaef;border-radius:16px;padding:10px;margin-top:8px}
+.opt[aria-pressed=true]{border-color:var(--nav);background:#f1f6ff}
+.badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;font-size:18px}
+.opt b{display:block}.opt small{color:var(--mute)}
+.opt .price{margin-left:auto;font-weight:800;text-align:right;white-space:nowrap}
+.go{width:100%;background:var(--nav);color:#fff;font-weight:700;border-radius:30px;padding:14px;margin-top:11px;font-size:16px}
+.row{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.big{font-size:22px;font-weight:800}
+.exit{background:var(--red);color:#fff;border-radius:24px;padding:11px 24px;font-weight:700}
+.round{width:42px;height:42px;border-radius:50%;background:#eef0f4;flex:none}
+#toast{position:absolute;left:14px;right:14px;top:118px;z-index:4;background:var(--ink);color:#fff;border-radius:16px;padding:12px 15px;font-size:14px}
+#recenter{position:absolute;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 12px #17214033;color:var(--nav);font-size:22px}
+aside{width:340px;padding:18px;max-height:calc(100vh - 40px);overflow:auto}
+aside h1{font-size:20px}aside p{color:var(--mute);font-size:13px;margin:5px 0 12px}
+aside .demo{display:block;width:100%;background:#eef0f4;border-radius:12px;padding:10px;margin-top:8px;font-weight:600}
+#cam{width:100%;border-radius:12px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#demoToggle{display:none}
+@media(max-width:860px){
+ body{padding:0;display:block;height:100%;min-height:0}
+ .phone{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none}
+ aside{display:none;position:fixed;z-index:9;left:10px;right:10px;top:10px;width:auto;max-height:80vh}
+ aside.open{display:block}
+ #demoToggle{display:block}
+}
+</style>
+<main class="phone" id="phone">
+  <canvas id="map" aria-label="Parking map. Tap to set a destination."></canvas>
+
+  <div id="top">
+    <div id="planTop">
+      <form class="card search" id="form" autocomplete="off">
+        <span aria-hidden="true">🔍</span>
+        <input id="q" placeholder="Where are you going?" aria-label="Destination">
+        <button type="button" id="clear" aria-label="Clear destination">✕</button>
+      </form>
+      <div class="card" id="sugg" hidden></div>
+      <div class="chips">
+        <button class="chip" id="demoToggle">⚙ Demo</button>
+        <button class="chip" data-f="free" aria-pressed="false">✓ Free only</button>
+        <button class="chip" data-f="access" aria-pressed="false">♿ I have a permit</button>
+        <button class="chip" data-f="cheap" aria-pressed="false">Cheapest first</button>
+      </div>
+    </div>
+    <div class="card" id="turn" hidden>
+      <div id="turnIcon">↑</div>
+      <div><div id="turnDist"></div><div id="turnText" aria-live="polite"></div></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <button id="recenter" aria-label="Recenter map" hidden>◎</button>
+
+  <section class="card" id="bottom">
+    <div id="plan">
+      <div class="times">
+        <div><label for="from">Park from</label><input type="time" id="from" value="09:00"></div>
+        <div><label for="stay">Stay</label><select id="stay"></select></div>
+        <span class="tag">Demo · made-up data</span>
+      </div>
+      <div id="results"></div>
+    </div>
+    <div id="drive" hidden>
+      <div class="row">
+        <div><div class="big" id="eta"></div><div class="hint" id="driveInfo"></div></div>
+        <button class="round" id="voice" aria-label="Voice guidance" aria-pressed="false">🔇</button>
+        <button class="exit" id="exit">Exit</button>
+      </div>
+    </div>
+    <div id="arrived" hidden></div>
+  </section>
+</main>
+
+<aside class="card" id="side">
+  <h1>ParkPath demo</h1>
+  <p>All streets, prices and availability are made up. No live camera or real GPS is used.</p>
+  <button class="demo" id="take">🚗 Take my space (test reroute)</button>
+  <button class="demo" id="shuffle">🔄 Change availability</button>
+  <button class="demo" id="speed">⏩ Drive speed: 1×</button>
+  <button class="demo" id="closeSide">Close panel / reset view</button>
+  <h3 style="margin-top:16px">Simulated camera view</h3>
+  <p id="camLabel"></p>
+  <canvas id="cam" width="600" height="360"></canvas>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>Free</span><span><i style="background:var(--blue)"></i>Paid</span><span><i style="background:var(--pink)"></i>Accessible</span><span><i style="background:var(--grey)"></i>Full / unavailable</span>
+  </div>
+</aside>
+
+<script>
+const $=id=>document.getElementById(id);
+const CURRENCY='$';              // change to '£' to match a UK map
+const DRIVE_MPS=8, WALK_MPS=1.35;
+const COL={free:'#3a8a22',paid:'#2b5bb5',access:'#984685',full:'#9a9c9f'};
+const LIGHT={free:'#a9dc9a',paid:'#b9d3f7',access:'#e3bcd9',full:'#d2d3d4'};
+
+/* ---------- Fictional map (units: metres) ---------- */
+const XS=[0,160,320,480,640], YS=[0,130,260,390,520,650];
+const VN=['Alder Ave','Birch St','Cedar St','Dover St','Elm Ave'];
+const HN=['North Rd','Foundry St','Market St','Library Ln','Wilson St','Station Rd'];
+const nodes=[], adj=[];
+const nid=(i,j)=>j*XS.length+i;
+YS.forEach(y=>XS.forEach(x=>{nodes.push({x,y});adj.push([])}));
+const edges=[];
+function link(a,b,name){adj[a].push(b);adj[b].push(a);edges.push({a,b,name})}
+YS.forEach((_,j)=>XS.forEach((_,i)=>{
+  if(i<XS.length-1)link(nid(i,j),nid(i+1,j),HN[j]);
+  if(j<YS.length-1)link(nid(i,j),nid(i,j+1),VN[i]);
+}));
+const streetName=(a,b)=>nodes[a].x===nodes[b].x?VN[XS.indexOf(nodes[a].x)]:HN[YS.indexOf(nodes[a].y)];
+const len=(a,b)=>Math.hypot(nodes[b].x-nodes[a].x,nodes[b].y-nodes[a].y);
+const lerp=(a,b,d)=>{const k=d/len(a,b);return{x:nodes[a].x+(nodes[b].x-nodes[a].x)*k,y:nodes[a].y+(nodes[b].y-nodes[a].y)*k}};
+/* offset to the right of travel (screen coords, y points down) */
+function rightOf(p,a,b,o){const L=len(a,b),dx=(nodes[b].x-nodes[a].x)/L,dy=(nodes[b].y-nodes[a].y)/L;return{x:p.x-dy*o,y:p.y+dx*o}}
+
+const PLACES=[
+ ['City Library','12 Library Ln',250,372],['Central Station','1 Station Rd',545,625],
+ ['Market Hall','40 Market St',405,238],['Riverside Clinic','8 Foundry St',90,150],
+ ['Wilson Street Café','27 Wilson St',400,502],['Dover Theatre','Dover St',500,190],
+ ['Town Museum','Birch St',182,455],['North Gym','3 North Rd',560,22]
+].map(p=>({name:p[0],addr:p[1],x:p[2],y:p[3]}));
+
+/* ---------- Parking bays ----------
+   A bay lies on the right-hand kerb when driving a -> b, so the route must arrive that way. */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const bays=[];
+edges.forEach(e=>{
+  [[e.a,e.b],[e.b,e.a]].forEach(([a,b])=>{
+    if(rnd()<.45)return;
+    const r=rnd(), type=r<.27?'free':r<.9?'paid':'access';
+    const L=len(a,b), at=L*(.3+rnd()*.4), n=type==='access'?2:5;
+    const full=rnd()<.28;
+    bays.push({id:'B'+(bays.length+1),a,b,at,type,street:e.name,
+      rate:type==='paid'?[1.5,2,2.5,3][rnd()*4|0]:0,
+      max:type==='free'?(rnd()<.5?2:10):12,
+      spots:Array.from({length:n},()=>full||rnd()<.5)});   // true = occupied
+  });
+});
+const openCount=b=>b.spots.filter(s=>!s).length;
+const bayPoint=(b,o=11)=>rightOf(lerp(b.a,b.b,b.at),b.a,b.b,o);
+
+/* ---------- State ---------- */
+const car={a:nid(0,4),b:nid(1,4),d:25};
+let dest=null, options=[], chosen=null, mode='plan', route=null, travelled=0, speed=1, voiceOn=false, spoken='';
+const filters={free:false,access:false,cheap:false};
+
+/* ---------- Rules and prices ---------- */
+const stayH=()=>+$('stay').value;
+const startH=()=>{const [h,m]=($('from').value||'09:00').split(':').map(Number);return h+m/60};
+function cost(b){             // paid bays charge 08:00–20:00 in this demo
+  if(b.type!=='paid')return 0;
+  let mins=0;const s=Math.round(startH()*60);
+  for(let t=s;t<s+stayH()*60;t++){const h=(t%1440)/60;if(h>=8&&h<20)mins++}
+  return mins/60*b.rate;
+}
+const money=v=>v?CURRENCY+v.toFixed(2):'Free';
+const kind=b=>b.type==='access'?'access':cost(b)===0?'free':'paid';
+const eligible=b=>stayH()<=b.max&&(b.type!=='access'||filters.access)&&(!filters.free||cost(b)===0);
+const usable=b=>eligible(b)&&openCount(b)>0;
+
+/* ---------- Routing ---------- */
+/* Driving: Dijkstra over directed street segments, with no U-turns. */
+function drivePath(from,bay){
+  const target={a:bay.a,b:bay.b,d:bay.at};
+  if(from.a===target.a&&from.b===target.b&&target.d>=from.d-1)
+    return finish([lerp(from.a,from.b,from.d),lerp(target.a,target.b,Math.max(target.d,from.d))],[streetName(from.a,from.b)]);
+  const key=(a,b)=>a+'>'+b, start=key(from.a,from.b);
+  const dist=new Map(), prev=new Map(), queue=[{a:from.a,b:from.b,c:len(from.a,from.b)-from.d,k:start}];
+  while(queue.length){
+    queue.sort((p,q)=>p.c-q.c);const s=queue.shift();
+    for(const n of adj[s.b]){
+      if(n===s.a)continue;
+      if(s.b===target.a&&n===target.b){
+        const chain=[[s.a,s.b]];let k=s.k;
+        while(prev.has(k)){const p=prev.get(k);chain.unshift([p.a,p.b]);k=p.k}
+        const pts=[lerp(from.a,from.b,from.d)],names=[];
+        chain.forEach(([a,b])=>{pts.push({...nodes[b]});names.push(streetName(a,b))});
+        pts.push(lerp(target.a,target.b,target.d));names.push(streetName(target.a,target.b));
+        return finish(pts,names);
+      }
+      const k=key(s.b,n), c=s.c+len(s.b,n)+(turnSide(s.a,s.b,n)?6:0);
+      if(k!==start&&c<(dist.get(k)??1e9)){dist.set(k,c);prev.set(k,s);queue.push({a:s.b,b:n,c,k})}
+    }
+  }
+  return null;
+}
+function turnSide(a,b,c){const A=nodes[a],B=nodes[b],C=nodes[c];return Math.sign((B.x-A.x)*(C.y-B.y)-(B.y-A.y)*(C.x-B.x))}
+function finish(pts,names){
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  return{pts,names,cum,total:cum.at(-1)};
+}
+/* Walking: shortest way along streets from the bay to the street point nearest the destination. */
+function snap(p){
+  let best;
+  edges.forEach(e=>{const A=nodes[e.a],B=nodes[e.b],L=len(e.a,e.b);
+    const d=Math.max(0,Math.min(L,((p.x-A.x)*(B.x-A.x)+(p.y-A.y)*(B.y-A.y))/L));
+    const q=lerp(e.a,e.b,d),gap=Math.hypot(p.x-q.x,p.y-q.y);
+    if(!best||gap<best.gap)best={a:e.a,b:e.b,d,q,gap}});
+  return best;
+}
+function walkPath(bay,to){
+  const s=snap(to), D=Array(nodes.length).fill(1e9), P=[], seen=new Set();
+  D[bay.a]=bay.at;D[bay.b]=len(bay.a,bay.b)-bay.at;
+  for(;;){
+    let u=-1;D.forEach((v,i)=>{if(!seen.has(i)&&v<1e9&&(u<0||v<D[u]))u=i});
+    if(u<0)break;seen.add(u);
+    for(const v of adj[u]){const c=D[u]+len(u,v);if(c<D[v]){D[v]=c;P[v]=u}}
+  }
+  const viaA=D[s.a]+s.d, viaB=D[s.b]+len(s.a,s.b)-s.d;
+  let end=viaA<viaB?s.a:s.b,total=Math.min(viaA,viaB);const mid=[];
+  const same=(s.a===bay.a&&s.b===bay.b)?Math.abs(s.d-bay.at):(s.a===bay.b&&s.b===bay.a)?Math.abs(len(s.a,s.b)-s.d-bay.at):1e9;
+  if(same<=total)total=same;else for(let u=end;u!==undefined;u=P[u])mid.unshift({...nodes[u]});
+  return{pts:[lerp(bay.a,bay.b,bay.at),...mid,s.q,to],total:total+s.gap};
+}
+function rank(from){
+  const list=bays.filter(usable).map(b=>{
+    const walk=walkPath(b,dest),drive=drivePath(from,b);
+    return drive&&{bay:b,walk,drive,price:cost(b)};
+  }).filter(Boolean);
+  return list.sort((p,q)=>(filters.cheap?p.price-q.price:0)||p.walk.total-q.walk.total||p.drive.total-q.drive.total);
+}
+
+/* ---------- Planning screen ---------- */
+const mins=s=>Math.max(1,Math.round(s/60));
+const metres=m=>m<305?Math.max(10,Math.round(m*3.281/10)*10)+' ft':(m/1609.34).toFixed(1)+' mi';
+function refresh(keep){
+  if(mode!=='plan')return;
+  const old=keep&&chosen&&chosen.bay;
+  options=dest?rank(car).slice(0,3):[];
+  chosen=options.find(o=>o.bay===old)||options[0]||null;
+  renderResults();fit();
+}
+function renderResults(){
+  const el=$('results');
+  if(!dest){el.innerHTML='<p class="hint">Search for a place, or tap the map. We’ll find the open space with the shortest walk to it.</p>';return}
+  if(!chosen){el.innerHTML='<p class="hint"><b>No open space matches.</b> Try a shorter stay or turn off “Free only”.</p>';return}
+  el.innerHTML=options.map((o,i)=>{
+    const k=kind(o.bay),n=openCount(o.bay);
+    return `<button class="opt" data-i="${i}" aria-pressed="${o===chosen}">
+      <span class="badge" style="background:${COL[k]}">${k==='free'?'✓':k==='access'?'♿':CURRENCY}</span>
+      <span><b>${o.bay.street}</b><small>${mins(o.walk.total/WALK_MPS)} min walk · ${n} open${i===0?' · '+(filters.cheap?'cheapest':'closest'):''}</small></span>
+      <span class="price">${money(o.price)}</span></button>`}).join('')
+    +'<button class="go" id="go">Start directions ➤</button>';
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{chosen=options[+b.dataset.i];renderResults();fit()});
+  $('go').onclick=startDrive;
+}
+function setDest(p){dest=p;$('q').value=p.name;$('sugg').hidden=true;$('q').blur();refresh()}
+function suggest(){
+  const t=$('q').value.trim().toLowerCase();
+  const hits=PLACES.filter(p=>(p.name+' '+p.addr).toLowerCase().includes(t));
+  $('sugg').hidden=false;
+  $('sugg').innerHTML=hits.length?hits.map(p=>`<button type="button" data-n="${PLACES.indexOf(p)}">📍 ${p.name}<small>${p.addr}</small></button>`).join(''):'<p class="hint" style="padding:10px">No demo place found. Tap the map instead.</p>';
+  $('sugg').querySelectorAll('button').forEach(b=>b.onclick=()=>setDest(PLACES[+b.dataset.n]));
+}
+$('q').onfocus=()=>{if(mode==='plan'){$('q').select();suggest()}};
+$('q').oninput=suggest;
+$('form').onsubmit=e=>{e.preventDefault();const b=$('sugg').querySelector('button');if(b)b.click()};
+$('clear').onclick=()=>{dest=null;$('q').value='';$('sugg').hidden=true;refresh()};
+$('q').onkeydown=e=>{if(e.key==='Escape')$('sugg').hidden=true};
+[1,2,3,4,6,8,10].forEach(h=>$('stay').add(new Option(h+'h',h)));$('stay').value=2;
+$('stay').onchange=$('from').onchange=()=>refresh();
+document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{const f=c.dataset.f;filters[f]=!filters[f];c.setAttribute('aria-pressed',filters[f]);refresh()});
+
+/* ---------- Navigation ---------- */
+function panels(){
+  $('planTop').hidden=mode!=='plan';$('plan').hidden=mode!=='plan';
+  $('turn').hidden=$('drive').hidden=mode!=='drive';$('arrived').hidden=mode!=='arrived';
+}
+function say(t){if(voiceOn&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
+let toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4500);say(t)}
+function startDrive(){
+  route=chosen.drive;travelled=0;spoken='';mode='drive';follow=true;manual=false;$('sugg').hidden=true;panels();guidance();
+}
+function where(s){let i=1;while(i<route.pts.length-1&&route.cum[i]<s)i++;
+  const A=route.pts[i-1],B=route.pts[i],k=(s-route.cum[i-1])/((route.cum[i]-route.cum[i-1])||1);
+  return{i,x:A.x+(B.x-A.x)*k,y:A.y+(B.y-A.y)*k,h:Math.atan2(B.y-A.y,B.x-A.x)}}
+function carPose(){
+  if(mode==='drive'||mode==='arrived')return where(travelled);
+  return{...lerp(car.a,car.b,car.d),h:Math.atan2(nodes[car.b].y-nodes[car.a].y,nodes[car.b].x-nodes[car.a].x)};
+}
+/* keep the routing position (segment + distance) in step with the animation */
+function syncCar(){
+  const p=where(travelled);
+  for(const e of edges)for(const[a,b]of[[e.a,e.b],[e.b,e.a]]){
+    const L=len(a,b),d=(p.x-nodes[a].x)*Math.cos(p.h)+(p.y-nodes[a].y)*Math.sin(p.h);
+    const q=d>=-.01&&d<=L+.01&&lerp(a,b,d);
+    if(q&&Math.hypot(q.x-p.x,q.y-p.y)<.1&&Math.abs(Math.atan2(nodes[b].y-nodes[a].y,nodes[b].x-nodes[a].x)-p.h)<.01){Object.assign(car,{a,b,d});return}
+  }
+}
+function guidance(){
+  const p=where(travelled);let turn=null;
+  for(let i=p.i;i<route.pts.length-1;i++){
+    const A=route.pts[i-1],B=route.pts[i],C=route.pts[i+1];
+    const z=(B.x-A.x)*(C.y-B.y)-(B.y-A.y)*(C.x-B.x);
+    if(Math.abs(z)>1){turn={at:route.cum[i],right:z>0,name:route.names[i]};break}
+  }
+  const left=route.total-travelled;
+  const ahead=turn?turn.at-travelled:left;
+  const text=turn?`Turn ${turn.right?'right':'left'} onto ${turn.name}`:`Park on the right, ${chosen.bay.street}`;
+  $('turnIcon').textContent=turn?(turn.right?'↱':'↰'):'Ⓟ';
+  $('turnDist').textContent=metres(ahead);$('turnText').textContent=text;
+  $('eta').textContent=mins(left/DRIVE_MPS)+' min drive';
+  $('driveInfo').textContent=`${metres(left)} · ${openCount(chosen.bay)} open · ${money(chosen.price)}`;
+  if(ahead<90&&spoken!==text){spoken=text;say(`In ${metres(ahead).replace('ft','feet').replace('mi','miles')}, ${text}`)}
+}
+function reroute(){
+  syncCar();
+  const list=rank(car), lost=chosen.bay.street;
+  if(!list.length){toast('That space was taken and nothing else matches. Change your filters.');endDrive();return}
+  chosen=list[0];route=chosen.drive;travelled=0;spoken='';guidance();
+  toast(`${lost} just filled up. Rerouting to ${chosen.bay.street} (${mins(chosen.walk.total/WALK_MPS)} min walk).`);
+}
+/* One entry point for availability updates, simulated here, real data later. */
+function setOccupancy(bayId,spots){
+  const b=bays.find(x=>x.id===bayId);if(!b)return;
+  b.spots=spots.map(Boolean);
+  if(mode==='drive'&&b===chosen.bay){if(!openCount(b))reroute();else guidance()}
+  else if(mode==='plan')refresh(true);
+}
+function arrive(){
+  mode='arrived';car.d=chosen.bay.at;car.a=chosen.bay.a;car.b=chosen.bay.b;
+  const o=chosen,w=walkPath(o.bay,dest);o.walk=w;
+  const spot=o.bay.spots.indexOf(false);if(spot>-1)o.bay.spots[spot]=true;
+  $('arrived').innerHTML=`<div class="big">You’ve arrived 🎉</div>
+   <p class="hint">${o.bay.street} · ${stayH()}h from ${$('from').value} · ${money(o.price)}</p>
+   <p style="margin-top:8px">🚶 Follow the dotted line: <b>${mins(w.total/WALK_MPS)} min walk</b> (${metres(w.total)}) to <b>${dest.name}</b>.</p>
+   <p class="hint">Check the posted signs before leaving your car. Payment is not part of this demo.</p>
+   <button class="go" id="done">Done</button>`;
+  $('done').onclick=endDrive;panels();say('You have arrived');manual=false;fit();
+}
+function endDrive(){
+  if(mode==='drive')syncCar();
+  mode='plan';route=null;follow=false;manual=false;if(window.speechSynthesis)speechSynthesis.cancel();panels();refresh();
+}
+$('exit').onclick=endDrive;
+$('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'🔊':'🔇';$('voice').setAttribute('aria-pressed',voiceOn);say('Voice guidance on')};
+
+/* ---------- Demo controls ---------- */
+$('take').onclick=()=>{
+  $('side').classList.remove('open');
+  if(!chosen||mode==='arrived'){toast('Pick a destination first.');return}
+  setOccupancy(chosen.bay.id,chosen.bay.spots.map(()=>true));
+};
+function churn(count){
+  for(let i=0;i<count;i++){const b=bays[Math.random()*bays.length|0];
+    if(chosen&&b===chosen.bay)continue;
+    const s=[...b.spots],j=Math.random()*s.length|0;s[j]=!s[j];setOccupancy(b.id,s)}
+}
+$('shuffle').onclick=()=>churn(30);
+setInterval(()=>{if(mode==='drive')churn(1)},3000);
+$('speed').onclick=()=>{speed=speed===1?3:speed===3?.5:1;$('speed').textContent=`⏩ Drive speed: ${speed}×`};
+$('demoToggle').onclick=()=>$('side').classList.add('open');
+$('closeSide').onclick=()=>{$('side').classList.remove('open');manual=false;fit()};
+
+/* ---------- Map drawing: tilted, heading-up while driving ---------- */
+const cv=$('map'),g=cv.getContext('2d');
+let W=0,H=0,follow=false,manual=false,hits=[];
+const view={x:320,y:390,z:.6,rot:0,tilt:0,cy:.45}, aim={...view};
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function fit(){
+  if(manual)return;
+  const top=135,bot=$('bottom').offsetHeight+30;
+  let pts=chosen&&dest?[...chosen.walk.pts,dest,...(mode==='plan'?chosen.drive.pts:[])]:null;
+  if(!pts){const c=lerp(car.a,car.b,car.d);Object.assign(aim,{x:c.x+110,y:c.y-60,z:1.05,rot:0,tilt:.0006,cy:.45});return}
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const free=Math.max(140,H-top-bot);
+  Object.assign(aim,{x:(x0+x1)/2,y:(y0+y1)/2,rot:0,tilt:0,cy:(top+free/2)/H,
+    z:Math.max(.35,Math.min(1.8,(W-170)/Math.max(x1-x0,1),(free-100)/Math.max(y1-y0,1)))});
+}
+function P(x,y,height=0){
+  const dx=(x-view.x)*view.z,dy=(y-view.y)*view.z,c=Math.cos(view.rot),s=Math.sin(view.rot);
+  const X=dx*c-dy*s,Y=dx*s+dy*c, k=1/Math.max(.45,1-Y*view.tilt);
+  return{x:W/2+X*k,y:H*view.cy+Y*k*(1-view.tilt*250)-height*view.z*k,k};
+}
+function unproject(sx,sy){return{x:view.x+(sx-W/2)/view.z,y:view.y+(sy-H*view.cy)/view.z}}
+function poly(pts,fill,stroke){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
+function line(pts,color,w,dash=[]){ /* sampled so perspective stays smooth */
+  g.beginPath();g.setLineDash(dash);g.lineCap=g.lineJoin='round';g.strokeStyle=color;g.lineWidth=w;
+  pts.forEach((p,i)=>{if(!i){const q=P(p.x,p.y);g.moveTo(q.x,q.y);return}
+    const a=pts[i-1];for(let t=1;t<=16;t++){const q=P(a.x+(p.x-a.x)*t/16,a.y+(p.y-a.y)*t/16);g.lineTo(q.x,q.y)}});
+  g.stroke();g.setLineDash([]);
+}
+function pill(x,y,text,color,big,below){
+  g.font=`700 ${big?15:12}px sans-serif`;
+  const w=Math.max(big?36:24,g.measureText(text).width+(big?22:14)),h=big?34:23;
+  g.shadowColor='#0003';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle=color;
+  const top=below?y+7:y-h-7;g.beginPath();g.roundRect(x-w/2,top,w,h,h/2);g.fill();
+  g.beginPath();g.moveTo(x-5,y+(below?9:-9));g.lineTo(x+5,y+(below?9:-9));g.lineTo(x,y);g.fill();
+  g.shadowColor='transparent';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,top+h/2+1);
+  return{w,h:h+7};
+}
+function draw(){
+  g.clearRect(0,0,W,H);g.fillStyle='#f1f0ec';g.fillRect(0,0,W,H);
+  XS.slice(0,-1).forEach((x,i)=>YS.slice(0,-1).forEach((y,j)=>{
+    const park=i===2&&j===3, split=(i+j)%2;
+    const blocks=split?[[24,22,52,86],[84,22,52,86]]:[[24,22,112,40],[24,70,112,38]];
+    blocks.forEach(([bx,by,bw,bh])=>{
+      const c=[[x+bx,y+by],[x+bx+bw,y+by],[x+bx+bw,y+by+bh],[x+bx,y+by+bh]];
+      poly(c.map(p=>P(...p)),park?'#d5e6cc':(i*3+j)%3?'#dcdad3':'#e4e2dc',park?null:'#d0cec7');
+    });
+  }));
+  [[20,'#cfd1d4'],[18.5,'#fff']].forEach(([h,color])=>edges.forEach(e=>{
+    const A=nodes[e.a],B=nodes[e.b];
+    const x0=A.x-h,x1=B.x+h,y0=A.y-h,y1=B.y+h;
+    poly([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)],color);
+  }));
+  bays.forEach(b=>{
+    const n=b.spots.length,w=10;
+    b.spots.forEach((occ,i)=>{
+      const s=b.at+(i-n/2)*w, ok=!occ&&eligible(b), k=ok?kind(b):'full';
+      const q=[[s+.6,7],[s+w-.6,7],[s+w-.6,13],[s+.6,13]].map(([d,o])=>{const p=rightOf(lerp(b.a,b.b,d),b.a,b.b,o);return P(p.x,p.y)});
+      poly(q,LIGHT[k],COL[k]);
+    });
+  });
+  if(chosen&&dest){
+    if(mode!=='arrived'){
+      const pts=mode==='drive'?[where(travelled),...route.pts.slice(where(travelled).i)]:chosen.drive.pts;
+      line(pts,'#1d5fd0',9);line(pts,'#4b95ff',5);
+    }
+    line(chosen.walk.pts,'#171a2b',4,[1,9]);
+  }
+  /* street names */
+  g.font='12px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  edges.forEach((e,i)=>{
+    if(i%3||view.z<.55)return;const A=nodes[e.a],B=nodes[e.b],mx=A.x+(B.x-A.x)*.5,my=A.y+(B.y-A.y)*.5;
+    const a=P(A.x,A.y),b=P(B.x,B.y),m=P(mx,my);let ang=Math.atan2(b.y-a.y,b.x-a.x);
+    if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
+    g.save();g.translate(m.x,m.y);g.rotate(ang);g.fillStyle='#6c707a';g.fillText(e.name,0,0);g.restore();
+  });
+  /* pins */
+  hits=[];
+  bays.forEach(b=>{
+    if(chosen&&b===chosen.bay&&dest)return;
+    if(!eligible(b)||view.z<.7)return;
+    const pt=bayPoint(b),p=P(pt.x,pt.y),k=openCount(b)?kind(b):'full';
+    const text=k==='full'?'⊘':k==='free'?'✓':k==='access'?'♿':money(cost(b));
+    const s=pill(p.x,p.y,text,COL[k]);hits.push({x:p.x,y:p.y-s.h/2,r:Math.max(16,s.w/2),b});
+  });
+  if(dest){const p=P(dest.x,dest.y);pill(p.x,p.y,'📍 '+dest.name,'#171a2b',true,!(chosen&&bayPoint(chosen.bay).y>dest.y))}
+  if(chosen&&dest&&mode!=='arrived'){const pt=bayPoint(chosen.bay),p=P(pt.x,pt.y),k=kind(chosen.bay);
+    pill(p.x,p.y,(k==='free'?'✓ ':k==='access'?'♿ ':'Ⓟ ')+money(chosen.price),COL[k],true,pt.y>dest.y)}
+  /* car: heading cone and arrow, drawn in the right-hand lane */
+  const c=carPose(),off={x:c.x-Math.sin(c.h)*3,y:c.y+Math.cos(c.h)*3},p=P(off.x,off.y),f=P(off.x+Math.cos(c.h)*20,off.y+Math.sin(c.h)*20);
+  const ang=Math.atan2(f.y-p.y,f.x-p.x);
+  g.save();g.translate(p.x,p.y);g.rotate(ang);
+  const grad=g.createRadialGradient(0,0,8,0,0,70);grad.addColorStop(0,'#4b6bff88');grad.addColorStop(1,'#4b6bff00');
+  g.fillStyle=grad;g.beginPath();g.moveTo(0,0);g.arc(0,0,70,-.5,.5);g.fill();
+  g.fillStyle='#fff';g.strokeStyle='#2f7df6';g.lineWidth=3;g.beginPath();g.arc(0,0,17,0,7);g.fill();g.stroke();
+  g.fillStyle='#2f7df6';g.beginPath();g.moveTo(11,0);g.lineTo(-7,-8);g.lineTo(-3,0);g.lineTo(-7,8);g.fill();g.restore();
+}
+function drawCam(){
+  const c=$('cam').getContext('2d'),b=chosen?chosen.bay:bays[0];
+  $('camLabel').textContent=`${b.street}, bay ${b.id}: ${openCount(b)} of ${b.spots.length} open. This drawing shows where a YOLO camera feed would go.`;
+  c.fillStyle='#454a52';c.fillRect(0,0,600,360);c.fillStyle='#8c9096';c.fillRect(0,0,600,60);
+  c.fillStyle='#e8d36b';for(let x=10;x<600;x+=70)c.fillRect(x,315,40,6);
+  const w=560/b.spots.length;
+  b.spots.forEach((occ,i)=>{
+    const x=20+i*w;c.lineWidth=5;c.strokeStyle=occ?'#ff5a5f':'#4be36a';c.strokeRect(x+6,85,w-12,190);
+    if(occ){const cw=Math.min(w-34,80),cx=x+(w-cw)/2;c.fillStyle=['#d9dde3','#2e6fb0','#1f2227','#a33b3b','#b9a37a'][i%5];
+      c.beginPath();c.roundRect(cx,100,cw,160,22);c.fill();c.fillStyle='#10151ccc';c.fillRect(cx+9,135,cw-18,32);c.fillRect(cx+9,213,cw-18,20)}
+    c.fillStyle=occ?'#ff5a5f':'#4be36a';c.font='bold 19px sans-serif';c.textAlign='center';c.fillText(occ?'FULL':'OPEN',x+w/2,300);
+  });
+  c.fillStyle='#fff';c.textAlign='left';c.font='bold 18px sans-serif';c.fillText('● SIMULATED – not a real camera',14,36);
+}
+setInterval(drawCam,500);
+
+/* ---------- Map input: tap for destination, drag to pan, scroll/pinch to zoom ---------- */
+const ptr=new Map();let down=null,moved=false,pinch=0;
+const local=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function takeControl(){if(!manual){manual=true;follow=false;Object.assign(aim,view,{rot:0,tilt:0})}$('recenter').hidden=false}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,local(e));if(ptr.size===1){down=local(e);moved=false}else moved=true;pinch=0};
+cv.onpointermove=e=>{
+  if(!ptr.has(e.pointerId))return;const old=ptr.get(e.pointerId),now=local(e);ptr.set(e.pointerId,now);
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){takeControl();aim.z=Math.max(.35,Math.min(3,aim.z*d/pinch))}pinch=d;return}
+  if(Math.hypot(now.x-down.x,now.y-down.y)>6)moved=true;
+  if(moved){takeControl();aim.x-=(now.x-old.x)/aim.z;aim.y-=(now.y-old.y)/aim.z;view.x=aim.x;view.y=aim.y}
+};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.onpointerup=e=>{
+  const at=local(e);ptr.delete(e.pointerId);if(moved||mode!=='plan')return;
+  if(!$('sugg').hidden){$('sugg').hidden=true;$('q').blur();return}
+  const hit=[...hits].reverse().find(h=>Math.hypot(at.x-h.x,at.y-h.y)<h.r);
+  if(hit){
+    if(!usable(hit.b)){toast('That bay is full.');return}
+    if(!dest){toast(`${hit.b.street}: ${openCount(hit.b)} open · ${money(cost(hit.b))}. Add a destination to get directions.`);return}
+    const o={bay:hit.b,walk:walkPath(hit.b,dest),drive:drivePath(car,hit.b),price:cost(hit.b)};
+    options=[o,...options.filter(x=>x.bay!==hit.b)].slice(0,3);chosen=o;renderResults();return;
+  }
+  if(view.rot||Math.abs(view.rot)>.01)return;
+  const w=unproject(at.x,at.y);
+  if(w.x<-20||w.x>660||w.y<-20||w.y>670)return;
+  setDest({name:'Dropped pin',x:w.x,y:w.y});
+};
+cv.addEventListener('wheel',e=>{e.preventDefault();takeControl();aim.z=Math.max(.35,Math.min(3,aim.z*Math.exp(-e.deltaY*.0015)))},{passive:false});
+$('recenter').onclick=()=>{manual=false;$('recenter').hidden=true;if(mode==='drive')follow=true;else fit()};
+
+/* ---------- Main loop ---------- */
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(mode==='drive'){
+    const slow=route.total-travelled<40?.55:1;
+    travelled=Math.min(route.total,travelled+DRIVE_MPS*1.6*speed*slow*dt);
+    guidance();if(travelled>=route.total)arrive();
+  }
+  if(follow&&mode==='drive'){const c=carPose();Object.assign(aim,{x:c.x,y:c.y,z:2,rot:-Math.PI/2-c.h,tilt:.0012,cy:.62})}
+  const k=1-Math.exp(-dt*6);
+  for(const f of['x','y','z','tilt','cy'])view[f]+=(aim[f]-view[f])*k;
+  view.rot+=Math.atan2(Math.sin(aim.rot-view.rot),Math.cos(aim.rot-view.rot))*k;
+  if(Math.abs(view.rot)<.001&&aim.rot===0)view.rot=0;
+  if(!manual)$('recenter').hidden=true;
+  $('recenter').style.bottom=$('bottom').offsetHeight+12+'px';
+  draw();requestAnimationFrame(frame);
+}
+new ResizeObserver(()=>{size();fit()}).observe(cv);
+new ResizeObserver(()=>fit()).observe($('bottom'));
+size();panels();refresh();Object.assign(view,aim);requestAnimationFrame(frame);
+window.ParkPath={setOccupancy,bays};
+</script>
+
+</body></html>
